@@ -56,9 +56,14 @@ resume() {
     for container in "${restart[@]}"; do docker start "$container" >/dev/null; done
     restart=()
 }
-docker inspect immich_server immich_postgres anachronos-db cetli-db vaultwarden >"$stage/containers.json"
+docker inspect immich_server immich_postgres anachronos-db cetli-db vaultwarden geopulse-db geopulse-backend >"$stage/containers.json"
 docker exec anachronos-db sh -c 'pg_dump --clean --if-exists --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$stage/anachronos.sql.tmp"
 mv "$stage/anachronos.sql.tmp" "$stage/anachronos.sql"
+docker exec geopulse-db sh -c 'pg_dump --clean --if-exists --no-owner --no-acl -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$stage/geopulse.sql.tmp"
+mv "$stage/geopulse.sql.tmp" "$stage/geopulse.sql"
+keys_path=$(docker volume inspect -f '{{.Mountpoint}}' geopulse-keys)
+tar -C "$keys_path" -cpf "$stage/geopulse-keys.tar.tmp" .
+mv "$stage/geopulse-keys.tar.tmp" "$stage/geopulse-keys.tar"
 stop_running cetli-db
 couch_path=$(docker volume inspect -f '{{.Mountpoint}}' cetli_cetli-db-data)
 tar -C "$couch_path" -cpf "$stage/cetli-data.tar.tmp" .
@@ -90,7 +95,7 @@ install -d -m 0700 /var/lib/nas-backup/photos
 mount --bind "$source_path" /var/lib/nas-backup/photos
 mounted=true
 restic backup --host nas --tag nas-data "$stage" /var/lib/nas-backup/photos \
-    /opt/compose/immich /opt/compose/anachronos /opt/compose/cetli /opt/compose/vaultwarden \
+    /opt/compose/immich /opt/compose/anachronos /opt/compose/cetli /opt/compose/vaultwarden /opt/compose/geopulse \
     --exclude /var/lib/nas-backup/photos/thumbs \
     --exclude /var/lib/nas-backup/photos/encoded-video \
     --exclude /var/lib/nas-backup/photos/backups

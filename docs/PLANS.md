@@ -20,7 +20,7 @@ GPU: az i5-12500 UHD 770 iGPU-ja (QSV/VAAPI, AV1-dekódolás, OpenVINO) a Jellyf
 ## Mentés (filen.io)
 
 [Restic + rclone backup](BACKUP.md): Immich (DB + ZFS snapshot),
-anaChronos (pg_dump), Cetli (full CouchDB copy), Vaultwarden (full `/data` copy), daily systemd timer.
+anaChronos (pg_dump), Cetli (full CouchDB copy), Vaultwarden (full `/data` copy), GeoPulse (pg_dump), daily systemd timer.
 Pending: NAS deployment, Filen credentials, restore verification, monitoring alerts.
 
 ## Biztonság
@@ -31,7 +31,7 @@ Pending: NAS deployment, Filen credentials, restore verification, monitoring ale
   Fail2ban nem kell (csak publikus SSH esetén lenne értelme).
 - Authelia: a beépített regulation (kitiltás hibás belépések után) alapból aktív;
   2FA (TOTP/WebAuthn) bekapcsolása javasolt; a regisztrációhoz szükséges e-mailes kód már működik ([SMTP](EMAIL.md)).
-- A publikusan elérhető felületek: Jellyfin, Seerr, Immich, Authelia, Verdaccio, Cetli, anaChronos, Vaultwarden, fs.
+- A publikusan elérhető felületek: Jellyfin, Seerr, Immich, Authelia, Verdaccio, Cetli, anaChronos, Vaultwarden, GeoPulse, fs.
   Ami nem kell kívülről, kerüljön a `lan-allow.conf` mögé.
 - `unattended-upgrades` a hoston, SSH csak kulccsal és csak LAN/WireGuardról.
 

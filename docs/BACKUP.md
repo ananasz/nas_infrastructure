@@ -19,10 +19,12 @@ addig helyet foglal a közben törölt/módosított adatoknak is.
   A profilképek és az eredeti fájlok bekerülnek. Külső Immich-könyvtár nincs a mentésben.
 - Vaultwarden: néhány másodpercre leállított konténer teljes `/data` volume-a tarban
   (SQLite DB, attachmentek, sendek, `rsa_key*`, `config.json`); az `icon_cache` kimarad.
-- A négy stack teljes konfigurációja, `.env` fájlokkal; konténer-metaadatok az
+- GeoPulse: teljes SQL-dump a futó PostGIS-ből, valamint a `geopulse-keys` volume tarban
+  (az AI-beállítások titkosítókulcsa).
+- Az öt stack teljes konfigurációja, `.env` fájlokkal; konténer-metaadatok az
   image-verziók azonosításához. Ezek titkokat tartalmaznak, ezért a helyi staging is 0700.
 
-A dumpok helye `/var/lib/nas-backup/staging`, helyigényük a két SQL-dump, a teljes
+A dumpok helye `/var/lib/nas-backup/staging`, helyigényük a három SQL-dump, a teljes
 CouchDB és a Vaultwarden-adat mérete. Siker után is megmaradnak a következő futásig.
 Ez nem másik lemezes helyi mentés. Hibánál a szkript megpróbálja újraindítani az általa leállított konténereket.
 Gépösszeomlás/SIGKILL után kézzel ellenőrizni kell a konténereket, a bind mountot
@@ -108,6 +110,9 @@ restic restore SNAPSHOT_ID --target /var/lib/nas-restore
    csomagold ki a `vaultwarden-data.tar`-t rootként, numerikus tulajdonosok megőrzésével;
    állítsd vissza a `.env`-et. Indítás után a webes trezorban lépj be, nyiss meg néhány
    bejegyzést és attachmentet. Az `rsa_key*` nélkül minden kliensnek újra be kell lépnie.
+6. GeoPulse: azonos verziójú stack, üres `geopulse-postgres` volume-mal; csak a `geopulse-db` induljon el
+   (`docker compose up -d geopulse-db`), majd `psql -v ON_ERROR_STOP=1 -U USER -d DATABASE < geopulse.sql`.
+   A `geopulse-keys.tar` a `geopulse-keys` volume-ba, utána a teljes stack indítása; az idővonal és a források látszanak.
 
 Források: [restic rclone backend](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html#other-services-via-rclone),
 [rclone Filen](https://rclone.org/filen/),

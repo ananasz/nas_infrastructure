@@ -1,0 +1,110 @@
+# Based on docker-compose.yml of https://github.com/tess1o/geopulse (v2.4.0); keep in sync on upgrades.
+name: geopulse
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: '5'
+
+services:
+  # One-shot: creates the AI-settings encryption key once; keep it, it is in the backup.
+  geopulse-keygen:
+    image: alpine:3
+    container_name: geopulse-keygen
+    command: ["sh", "-c", "[ -s /keys/ai-encryption-key.txt ] || head -c 32 /dev/urandom | base64 > /keys/ai-encryption-key.txt"]
+    volumes:
+      - geopulse-keys:/keys
+    restart: "no"
+    logging: *logging
+
+  # nginx: serves the SPA and proxies /api to geopulse-backend:8080.
+  geopulse-ui:
+    image: tess1o/geopulse-ui:${GEOPULSE_VERSION:?Set GEOPULSE_VERSION in .env}
+    container_name: geopulse-ui
+    depends_on:
+      geopulse-backend:
+        condition: service_healthy
+    networks:
+      - private
+      - nas-bridge
+    restart: unless-stopped
+    logging: *logging
+
+  geopulse-backend:
+    image: tess1o/geopulse-backend:${GEOPULSE_VERSION:?Set GEOPULSE_VERSION in .env}-native
+    container_name: geopulse-backend
+    environment:
+      GEOPULSE_POSTGRES_URL: jdbc:postgresql://geopulse-db:5432/${POSTGRES_DB:-geopulse}
+      GEOPULSE_POSTGRES_USERNAME: ${POSTGRES_USER:-geopulse}
+      GEOPULSE_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      GEOPULSE_PUBLIC_BASE_URL: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
+      GEOPULSE_OIDC_CALLBACK_BASE_URL: ${PUBLIC_URL}
+      GEOPULSE_COOKIE_DOMAIN: ''
+      GEOPULSE_AUTH_SECURE_COOKIES: 'true'
+      # This account becomes ADMIN at its first login; without it the first visitor would.
+      GEOPULSE_ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      # Login only through Authelia; access is restricted there (group access_geopulse).
+      GEOPULSE_AUTH_PASSWORD_LOGIN_ENABLED: 'false'
+      GEOPULSE_AUTH_OIDC_AUTO_LAUNCH_ENABLED: 'true'
+      GEOPULSE_OIDC_ENABLED: 'true'
+      GEOPULSE_OIDC_PROVIDER_AUTHELIA_ENABLED: 'true'
+      GEOPULSE_OIDC_PROVIDER_AUTHELIA_NAME: Authelia
+      GEOPULSE_OIDC_PROVIDER_AUTHELIA_CLIENT_ID: geopulse
+      GEOPULSE_OIDC_PROVIDER_AUTHELIA_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET in .env}
+      GEOPULSE_OIDC_PROVIDER_AUTHELIA_DISCOVERY_URL: https://auth.ananasz.hu/.well-known/openid-configuration
+      GEOPULSE_USER_DEFAULT_MEASURE_UNIT: METRIC
+    volumes:
+      - geopulse-keys:/app/keys
+    depends_on:
+      geopulse-keygen:
+        condition: service_completed_successfully
+      geopulse-db:
+        condition: service_healthy
+    networks:
+      - private
+    init: true
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/system/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  geopulse-db:
+    image: postgis/postgis:18-3.6
+    container_name: geopulse-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-geopulse}
+      POSTGRES_USER: ${POSTGRES_USER:-geopulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      # Postgres 18 images keep the data under /var/lib/postgresql/18/docker.
+      - geopulse-postgres:/var/lib/postgresql
+    shm_size: 256mb
+    networks:
+      - private
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+networks:
+  # The backend reaches Authelia, geocoding and weather APIs on the internet.
+  private:
+    name: geopulse
+    driver: bridge
+  nas-bridge:
+    external: true
+
+volumes:
+  geopulse-postgres:
+    name: geopulse-postgres
+  geopulse-keys:
+    name: geopulse-keys

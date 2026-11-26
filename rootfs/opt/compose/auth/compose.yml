@@ -29,6 +29,7 @@ services:
       - authelia_oidc_jwks_private_key
       - authelia_cetli_client_secret_hash
       - authelia_anachronos_client_secret_hash
+      - authelia_geopulse_client_secret_hash
       - authelia_smtp_password
     networks:
       - nas-bridge
@@ -51,6 +52,8 @@ secrets:
     environment: CETLI_CLIENT_SECRET_HASH
   authelia_anachronos_client_secret_hash:
     environment: ANACHRONOS_CLIENT_SECRET_HASH
+  authelia_geopulse_client_secret_hash:
+    environment: GEOPULSE_CLIENT_SECRET_HASH
   authelia_smtp_password:
     environment: SMTP_PASSWORD
 volumes:

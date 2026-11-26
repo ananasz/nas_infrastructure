@@ -27,6 +27,7 @@ Minden stack a közös, külső `nas-bridge` hálózaton éri el az nginxet.
 | `cetli` | CouchDB, backend, frontend | `https://cetli.ananasz.hu`, `https://api.cetli.ananasz.hu` |
 | `anachronos` | Postgres, backend, web | `https://chrono.ananasz.hu` |
 | `vaultwarden` | Vaultwarden (SQLite) | `https://vw.ananasz.hu`; `/admin` csak LAN/WG |
+| `geopulse` | GeoPulse (UI, backend, PostGIS) | `https://geo.ananasz.hu` |
 | `crowdsec` | CrowdSec (+ firewall bouncer a hoston) | nincs felület; `cscli`, Grafana-dashboard |
 
 A `*.nas` vhostok, a `*-db.nas:5432` DB-elérés és a `qb.ananasz.hu`, `docker.ananasz.hu` csak privát IP-ről
@@ -39,4 +40,5 @@ A `*.nas` vhostok, a `*-db.nas:5432` DB-elérés és a `qb.ananasz.hu`, `docker.
 - [Tanúsítványok](docs/CERTIFICATES.md), [Cloudflare DNS/proxy](docs/CLOUDFLARE.md), [registry karbantartás](rootfs/opt/compose/registry/README.md)
 - [Backup](docs/BACKUP.md), [e-mail-küldés (SMTP2GO)](docs/EMAIL.md)
 - [Monitoring](docs/MONITORING.md), [CrowdSec](docs/SECURITY.md)
+- [GeoPulse: helyelőzmények a telefonról](docs/GEOPULSE.md)
 - [Tervek és javaslatok](docs/PLANS.md)

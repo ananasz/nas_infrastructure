@@ -30,7 +30,7 @@ docker compose run --rm --no-deps nginx -t
 docker compose up -d
 ```
 
-Utána tetszőleges sorrendben: `auth`, `media`, `verdaccio`, `registry`, `monitoring`, `immich`, `cetli`, `anachronos`, `vaultwarden`, `crowdsec`
+Utána tetszőleges sorrendben: `auth`, `media`, `verdaccio`, `registry`, `monitoring`, `immich`, `cetli`, `anachronos`, `vaultwarden`, `geopulse`, `crowdsec`
 (`cd /opt/compose/STACK && docker compose up -d`). A CrowdSec host-oldali bouncere külön lépés: [CrowdSec](SECURITY.md#telepítés).
 
 Időzítők:
@@ -179,6 +179,44 @@ Ellenőrzés: kívülről `https://vw.ananasz.hu/alive` → 200, `https://vw.ana
 
 Az `/admin` felületen mentett beállítások a volume `config.json` fájljába kerülnek, és felülírják
 a Compose-ban megadott környezeti változókat. Mentés: [backup](BACKUP.md).
+
+## GeoPulse
+
+Helyelőzmény-követő (Google Timeline-szerű), a telefon appja küldi a pozíciókat; használat: [GeoPulse](GEOPULSE.md).
+Publikus az appok miatt, belépés csak Autheliával (jelszavas belépés kikapcsolva); fiókot az kap,
+aki az Autheliában az `access_geopulse` csoport tagja. Az image-verzió rögzített (`GEOPULSE_VERSION`).
+
+### Első telepítés
+
+1. DNS-rekord: `geo` (DNS only, [Cloudflare](CLOUDFLARE.md)), majd cert ([új domain](CERTIFICATES.md#új-domain)).
+2. `geopulse/.env` a `.env.example` alapján (`0600`): `openssl rand -hex 32` a `POSTGRES_PASSWORD`
+   és az `OIDC_CLIENT_SECRET` értékéhez; `ADMIN_EMAIL` a saját Authelia-felhasználód e-mail-címe
+   (ez a fiók lesz admin az első belépéskor).
+3. A kliens titkának hash-e (a parancs bekéri a nyers `OIDC_CLIENT_SECRET` értéket):
+
+   ```sh
+   docker exec -it authelia authelia crypto hash generate pbkdf2 --variant sha512 --iterations 310000
+   ```
+
+   A `$pbkdf2-sha512$...` érték az `auth/.env` `GEOPULSE_CLIENT_SECRET_HASH` mezőjébe, aposztrófok közé.
+4. Az `access_geopulse` csoport a felhasználókhoz a `users_database.yml`-ben (lásd anachronos), majd:
+
+   ```sh
+   cd /opt/compose/auth && docker compose up -d && docker logs --tail 20 authelia
+   cd /opt/compose/geopulse && docker compose up -d
+   cd /opt/compose/base && docker compose exec nginx nginx -t && docker compose exec nginx nginx -s reload
+   ```
+
+   Konfighiba esetén az Authelia nem indul el, az ok a logban látszik.
+5. Böngészőben `https://geo.ananasz.hu` → Authelia → vissza GeoPulse-ba. Admin → System Settings →
+   Authentication: a „Password Registration” maradjon kikapcsolva.
+
+Ellenőrzés: `docker compose ps` (a `geopulse-backend` healthy), kívülről
+`https://geo.ananasz.hu/api/dawarich/api/v1/health` → `{"status":"ok"}`.
+
+Frissítés: a [kiadási jegyzet](https://github.com/tess1o/geopulse/releases) és a felső `docker-compose.yml`
+átnézése után `GEOPULSE_VERSION` emelése, majd `docker compose pull && docker compose up -d`.
+A PostGIS főverzió-váltása (18 → 19) a Postgres adatkönyvtárát nem frissíti magától. Mentés: [backup](BACKUP.md).
 
 ## Adatbázis-elérés (DataGrip)
 

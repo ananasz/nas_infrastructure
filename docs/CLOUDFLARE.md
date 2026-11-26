@@ -13,6 +13,7 @@ a szürke (DNS only) rekordok közvetlenül a NAS publikus IP-jére mutatnak.
 | `fin` | DNS only | videostreamelés: a Cloudflare feltételei tiltják a nagy videóforgalmat a CDN-en |
 | `photos` | DNS only | ingyenes csomagban 100 MB a kérésméret-limit, a videók feltöltése elakadna |
 | `vw` | DNS only | a `/admin` csak privát IP-ről érhető el, ami proxyn át nem teljesülne; nincs 100 MB-os attachmentlimit |
+| `geo` | DNS only | a telefonos követőappok böngésző nélkül küldenek, egy Cloudflare-challenge megakasztaná őket |
 | `fs` | DNS only | nagy letöltések; csak kis fájloknál érdemes proxyzni |
 | `docker` | DNS only | csak privát IP-ről érhető el (`lan-allow.conf`), a rétegek 100 MB fölöttiek |
 | `qb` | DNS only | csak privát IP-ről érhető el; a rekord törölhető is, a `qb.nas` megmarad |
