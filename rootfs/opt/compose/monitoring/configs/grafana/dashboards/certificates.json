@@ -1,0 +1,632 @@
+{
+  "id": null,
+  "uid": "nas-certificates",
+  "title": "Certificates",
+  "description": "Let's Encrypt és belső DB-tanúsítványok lejárata; fájlalapú gyűjtés x509-exporter → Alloy → VictoriaMetrics útvonalon.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "nas",
+    "certificates"
+  ],
+  "timezone": "browser",
+  "refresh": "1m",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Metrics",
+      "type": "link",
+      "url": "/d/nas-host-metrics",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Container STATS",
+      "type": "link",
+      "url": "/d/nas-container-stats",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Disks",
+      "type": "link",
+      "url": "/d/nas-disks",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "Container LOGS",
+      "type": "link",
+      "url": "/d/nas-container-logs",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "CrowdSec",
+      "type": "link",
+      "url": "/d/nas-crowdsec",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Certgyűjtés",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "description": "Mindkét forrásból kell cert: letsencrypt és database. Olvasási hibánál piros; sikertelen vagy 3 percnél régebbi scrape-nél szürke.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(min(up{job=\"certificates\",host=\"nas\"} and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180)) or vector(0)) * (1 + (((count(x509_source_up{job=\"certificates\",host=\"nas\"} == 1) or vector(0)) == bool 2) * ((count(x509_cert_not_after{job=\"certificates\",host=\"nas\",filepath=~\"/etc/letsencrypt/live/.*/fullchain.pem\"}) or vector(0)) > bool 0) * ((count(x509_cert_not_after{job=\"certificates\",host=\"nas\",filepath=\"/etc/nginx/db-tls/fullchain.pem\"}) or vector(0)) > bool 0) * ((sum(x509_cert_error{job=\"certificates\",host=\"nas\"}) or vector(0)) == bool 0)))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Nincs friss adat",
+                  "color": "gray",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Gyűjtési hiba / hiányzó forrás",
+                  "color": "red",
+                  "index": 1
+                },
+                "2": {
+                  "text": "Rendben",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "noValue": "Nincs adat"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Legközelebbi lejárat",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "description": "A legkorábban lejáró tanúsítvány hátralévő ideje (friss scrape-ből).",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min((x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) / 86400",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: nap",
+          "decimals": 1,
+          "noValue": "Nincs adat",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Lejárt",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "description": "Lejárt tanúsítványok száma a figyelt fájlokban.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) < 0) or (vector(0) and on () (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180)))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Nincs adat",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "title": "0–20 napon belül",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "description": "20 napon belül lejáró, még érvényes tanúsítványok száma.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count((((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) >= 0) and (((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) <= 1728000)) or (vector(0) and on () (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180)))",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Nincs adat",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Tanúsítványok",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 17
+      },
+      "description": "Let’s Encrypt aktuális fullchain (a köztes CA-k is) és a belső DB-cert. A lejárt certek a listában maradnak. Piros: lejárt; sárga: 0–20 nap; zöld: 20 nap felett. Csak sikeres, 3 percnél frissebb scrape-ből. A certfájlokat vizsgálja, nem a kiszolgált TLS-t.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) * 1000), \"stat\", \"expires\", \"\", \"\") or label_replace((((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) / 86400), \"stat\", \"days\", \"\", \"\") or label_replace(((((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) >= bool 0) + (((min by (host,filepath,subject_CN,issuer_CN,serial_number) (x509_cert_not_after{job=\"certificates\",host=\"nas\"} and (time() - timestamp(x509_cert_not_after{job=\"certificates\",host=\"nas\"}) < 180)) and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) - time()) > bool 1728000)), \"stat\", \"status\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "stat"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "host": true
+            },
+            "indexByName": {
+              "filepath": 0,
+              "subject_CN": 1,
+              "issuer_CN": 2,
+              "serial_number": 3,
+              "expires": 4,
+              "days": 5,
+              "status": 6
+            },
+            "renameByName": {
+              "filepath": "Certfájl",
+              "subject_CN": "Cert neve (CN)",
+              "issuer_CN": "Kibocsátó",
+              "serial_number": "Sorozatszám",
+              "expires": "Lejárat",
+              "days": "Hátralévő napok",
+              "status": "Állapot"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Hátralévő napok",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lejárat"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hátralévő napok"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: nap"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Állapot"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Lejárt",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "0–20 nap",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "20 nap felett",
+                        "color": "green",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Hátralévő napok",
+            "desc": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "title": "Nem olvasható certfájlok",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 7
+      },
+      "description": "Hiba nélkül üres. A hiányzó teljes forrást a felső állapotjelző mutatja. Részletek: docker compose logs --tail 50 x509-exporter.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((max by (host,filepath) (x509_cert_error{job=\"certificates\",host=\"nas\"} and on (host) (up{job=\"certificates\",host=\"nas\"} == 1 and (time() - timestamp(up{job=\"certificates\",host=\"nas\"}) < 180))) > 0), \"stat\", \"error\", \"\", \"\")",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "editorMode": "code",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns",
+            "valueLabel": "stat"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "host": true
+            },
+            "indexByName": {
+              "filepath": 0,
+              "error": 1
+            },
+            "renameByName": {
+              "filepath": "Certfájl",
+              "error": "Állapot"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Certfájl",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "string",
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "filterable": true,
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Állapot"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "Olvasási / feldolgozási hiba",
+                        "color": "red",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Certfájl",
+            "desc": false
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ A `monitoring` stack mindent helyben gyűjt és tárol. Grafana: `http://grafana
 | Host: CPU, RAM, hálózat, lemez I/O, fájlrendszerek, ZFS, hwmon | Alloy (node exporter) | VictoriaMetrics |
 | Konténer CPU/RAM/hálózat/I/O | cAdvisor | VictoriaMetrics |
 | Lemezek SMART-adatai | smartctl-exporter | VictoriaMetrics |
+| Tanúsítványok (Let's Encrypt, belső DB-cert) | x509-exporter + Alloy (`127.0.0.1:9793`) | VictoriaMetrics |
 | [CrowdSec](SECURITY.md) és firewall bouncer | Alloy (`127.0.0.1:6060`, `:60601`) | VictoriaMetrics |
 
 A metrikák megőrzése a `.env` `METRICS_RETENTION` értéke (alapból 180 nap).
@@ -20,7 +21,8 @@ Dashboardok (`configs/grafana/dashboards/`, a Grafana 30 másodpercenként beolv
 - **Container STATS**: konténerenkénti erőforrás-táblázat;
 - **Disks**: SMART-állapot, hőmérséklet, hibás szektorok, NVMe-kopás, ZFS pool állapot, fájlrendszerek, lemez I/O;
 - **Container LOGS**: logkereső projekt/konténer/szöveg szerint;
-- **CrowdSec**: CrowdSec és bouncer állapota, aktív tiltások forrás szerint, észlelések scenario szerint, logfeldolgozás.
+- **CrowdSec**: CrowdSec és bouncer állapota, aktív tiltások forrás szerint, észlelések scenario szerint, logfeldolgozás;
+- **Certificates**: Let’s Encrypt és belső DB-tanúsítványok lejárata, hiányzó források és olvasási hibák (`x509-exporter`).
 
 A UI-ban módosított provisionált dashboardot Save as-szel mentsd, vagy a JSON-t szerkeszd a repóban.
 Egy konténer logja a `logging.collect: "false"` címkével zárható ki.
@@ -31,10 +33,10 @@ A `/opt/compose/monitoring` könyvtárból:
 
 ```sh
 docker compose run --rm --no-deps alloy validate /etc/alloy/config.alloy
-docker compose logs --tail 50 smartctl-exporter
+docker compose logs --tail 50 smartctl-exporter x509-exporter
 ```
 
-Grafana Explore, Metrics adatforrás: `up{host="nas"}`, minden job (`node`, `cadvisor`, `smartctl`) értéke `1`.
+Grafana Explore, Metrics adatforrás: `up{host="nas"}`, minden job (`node`, `cadvisor`, `smartctl`, `certificates`) értéke `1`.
 
 ## SMART
 

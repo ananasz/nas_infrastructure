@@ -146,6 +146,19 @@ prometheus.scrape "smart" {
   forward_to      = [prometheus.remote_write.local.receiver]
 }
 
+// ---- X.509 certificates (x509-exporter) ----
+
+prometheus.scrape "certificates" {
+  targets = [{
+    __address__ = "127.0.0.1:9793",
+    instance    = sys.env("ALLOY_HOST"),
+  }]
+  job_name        = "certificates"
+  scrape_interval = "1m"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.remote_write.local.receiver]
+}
+
 // ---- CrowdSec (crowdsec stack) and the host firewall bouncer ----
 
 prometheus.scrape "crowdsec" {

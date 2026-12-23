@@ -22,7 +22,7 @@ Minden stack a közös, külső `nas-bridge` hálózaton éri el az nginxet.
 | `media` | Jellyfin, Sonarr, Radarr, Bazarr, Prowlarr, qBittorrent, Seerr | `fin`, `seer` publikus; `*.nas` |
 | `verdaccio` | npm registry | `https://registry.ananasz.hu` |
 | `registry` | Docker registry + UI | `https://docker.ananasz.hu` (LAN/WG), `http://docker.nas` |
-| `monitoring` | Grafana, Loki, VictoriaMetrics, Alloy, cAdvisor, smartctl-exporter | `http://grafana.nas` |
+| `monitoring` | Grafana, Loki, VictoriaMetrics, Alloy, cAdvisor, smartctl-exporter, x509-exporter | `http://grafana.nas` |
 | `immich` | Immich (server, ML, Postgres, Valkey) | `https://photos.ananasz.hu` |
 | `cetli` | CouchDB, backend, frontend | `https://cetli.ananasz.hu`, `https://api.cetli.ananasz.hu` |
 | `anachronos` | Postgres, backend, web | `https://chrono.ananasz.hu` |

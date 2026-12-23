@@ -92,6 +92,7 @@ services:
       - victoriametrics
       - cadvisor
       - smartctl-exporter
+      - x509-exporter
     command:
       - run
       - --server.http.listen-addr=127.0.0.1:12345
@@ -159,6 +160,27 @@ services:
       - --web.listen-address=127.0.0.1:9633
     logging: *logging
 
+  # X.509 certificate expiry metrics for Let's Encrypt and the internal DB cert.
+  x509-exporter:
+    image: quay.io/enix/x509-certificate-exporter:4.2.2
+    container_name: x509-exporter
+    # Certificate directories are root-owned (0700); no extra capabilities needed.
+    user: "0:0"
+    restart: unless-stopped
+    network_mode: host
+    command: ["--config", "/etc/x509-exporter.yml"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    volumes:
+      - ./configs/x509-exporter.yml:/etc/x509-exporter.yml:ro
+      # Keep live/ and archive/ together so Certbot symlinks resolve after renewal.
+      - certs:/etc/letsencrypt:ro
+      - ../base/secrets/db-tls:/etc/nginx/db-tls:ro
+    logging: *logging
+    labels:
+      logging.collect: "false" # File errors may contain internal certificate names.
+
 volumes:
   metrics-data:
     name: metrics-data
@@ -168,6 +190,9 @@ volumes:
     name: grafana-data
   alloy-data:
     name: alloy-data
+  certs:
+    external: true
+    name: certs
 
 networks:
   nas-bridge:

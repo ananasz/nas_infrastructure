@@ -1,0 +1,20 @@
+server:
+  listen: 127.0.0.1:9793
+
+metrics:
+  exposeSubjectFields: [CN]
+  exposeIssuerFields: [CN]
+  exposePerCertError: true
+
+sources:
+  - kind: file
+    name: letsencrypt
+    paths:
+      - /etc/letsencrypt/live/*/fullchain.pem
+    followSymlinks: true
+    refreshInterval: 1m
+  - kind: file
+    name: database
+    paths:
+      - /etc/nginx/db-tls/fullchain.pem
+    refreshInterval: 1m
