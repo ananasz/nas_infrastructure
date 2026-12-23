@@ -1,4 +1,4 @@
-# Based on the official Immich v3 docker-compose.yml; keep in sync on major upgrades:
+# Based on the official Immich v4 docker-compose.yml; keep in sync on major upgrades:
 # https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
 name: immich
 x-logging: &logging
@@ -13,15 +13,16 @@ x-db-env: &db-env
 services:
   immich-server:
     container_name: immich_server
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
     environment:
       <<: *db-env
       TZ: Europe/Budapest
     volumes:
       # Originals, encoded videos and Immich's own DB dumps on the ZFS pool.
       - photos:/data
-      # Regenerable thumbnails on the SSD.
+      # Regenerable thumbnails and ephemeral server cache on the SSD.
       - immich-thumbs:/data/thumbs
+      - immich-cache:/cache
       - /etc/localtime:/etc/localtime:ro
     # Quick Sync / VAAPI transcoding on the iGPU.
     devices:
@@ -40,9 +41,7 @@ services:
   immich-machine-learning:
     container_name: immich_machine_learning
     # OpenVINO build for the Intel iGPU.
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3}-openvino
-    environment:
-      MACHINE_LEARNING_MODEL_REVISION: v2
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}-openvino
     devices:
       - /dev/dri:/dev/dri
     volumes:
@@ -54,7 +53,7 @@ services:
 
   redis:
     container_name: immich_redis
-    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
     restart: always
@@ -62,7 +61,7 @@ services:
 
   database:
     container_name: immich_postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in immich/.env}
       POSTGRES_USER: postgres
@@ -83,6 +82,8 @@ volumes:
     driver_opts: {type: none, o: bind, device: /nas-data/zfs-pool/photos}
   immich-thumbs:
     name: immich-thumbs
+  immich-cache:
+    name: immich-cache
   immich-model-cache:
     name: immich-model-cache
   immich-postgres:
