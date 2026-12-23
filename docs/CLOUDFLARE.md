@@ -17,6 +17,7 @@ a szürke (DNS only) rekordok közvetlenül a NAS publikus IP-jére mutatnak.
 | `fs` | DNS only | nagy letöltések; csak kis fájloknál érdemes proxyzni |
 | `docker` | DNS only | csak privát IP-ről érhető el (`lan-allow.conf`), a rétegek 100 MB fölöttiek |
 | `qb` | DNS only | csak privát IP-ről érhető el; a rekord törölhető is, a `qb.nas` megmarad |
+| `netdiag` | DNS only | nyers UDP/TCP a 9550-es porton, közvetlenül a NAS-ra |
 
 Mivel a DNS only rekordok úgyis megmutatják az otthoni IP-t, a proxy nem rejti el a szervert.
 A haszna a proxied neveken: WAF- és bot-szabályok (pl. csak magyarországi forrás az `auth` nevére),

@@ -1,0 +1,28 @@
+# Temporary diagnostic endpoint; stop with docker compose down after measurements.
+name: netdiag
+services:
+  server:
+    image: docker.ananasz.hu/netdiag-server:0.1.0
+    container_name: netdiag-server
+    restart: unless-stopped
+    environment:
+      NETDIAG_KEY: ${NETDIAG_KEY:?Set NETDIAG_KEY in .env}
+      NETDIAG_LISTEN: ":9550"
+      NETDIAG_MAX_SESSIONS: ${NETDIAG_MAX_SESSIONS:-8}
+    # nginx publishes TCP and UDP 9550; do not bind the same host ports here.
+    networks:
+      - nas-bridge
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '5'
+
+networks:
+  nas-bridge:
+    external: true

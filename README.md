@@ -29,6 +29,7 @@ Minden stack a közös, külső `nas-bridge` hálózaton éri el az nginxet.
 | `vaultwarden` | Vaultwarden (SQLite) | `https://vw.ananasz.hu`; `/admin` csak LAN/WG |
 | `geopulse` | GeoPulse (UI, backend, PostGIS) | `https://geo.ananasz.hu` |
 | `crowdsec` | CrowdSec (+ firewall bouncer a hoston) | nincs felület; `cscli`, Grafana-dashboard |
+| `netdiag` | ideiglenes UDP stream + TCP throughput szerver | `netdiag.ananasz.hu:9550` (UDP és TCP, közös kulcs) |
 
 A `*.nas` vhostok, a `*-db.nas:5432` DB-elérés és a `qb.ananasz.hu`, `docker.ananasz.hu` csak privát IP-ről
 (LAN, WireGuard) érhetők el: `base/configs/snippets/lan-allow.conf`.
@@ -41,4 +42,5 @@ A `*.nas` vhostok, a `*-db.nas:5432` DB-elérés és a `qb.ananasz.hu`, `docker.
 - [Backup](docs/BACKUP.md), [e-mail-küldés (SMTP2GO)](docs/EMAIL.md)
 - [Monitoring](docs/MONITORING.md), [CrowdSec](docs/SECURITY.md)
 - [GeoPulse: helyelőzmények a telefonról](docs/GEOPULSE.md)
+- [Netdiag: ideiglenes hálózati diagnosztika](docs/NETDIAG.md)
 - [Tervek és javaslatok](docs/PLANS.md)
