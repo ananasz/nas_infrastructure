@@ -10,3 +10,14 @@ providers:
     updateIntervalSeconds: 30
     options:
       path: /etc/grafana/dashboards
+
+  - name: TTB
+    orgId: 1
+    folder: TTB
+    folderUid: ttb
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards-ttb

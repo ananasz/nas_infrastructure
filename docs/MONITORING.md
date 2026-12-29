@@ -15,7 +15,7 @@ A `monitoring` stack mindent helyben gyűjt és tárol. Grafana: `http://grafana
 A metrikák megőrzése a `.env` `METRICS_RETENTION` értéke (alapból 180 nap).
 A Glances helyett a node exporter és a cAdvisor adja ugyanezt Grafanában.
 
-Dashboardok (`configs/grafana/dashboards/`, a Grafana 30 másodpercenként beolvassa):
+Dashboardok (`configs/grafana/dashboards/`, valamint `TTB` mappa: `configs/grafana/dashboards-ttb/`, a Grafana 30 másodpercenként beolvassa):
 
 - **Metrics**: host CPU, RAM, swap, load, hálózat, rendszerlemez, konténer-összesítők;
 - **Container STATS**: konténerenkénti erőforrás-táblázat;

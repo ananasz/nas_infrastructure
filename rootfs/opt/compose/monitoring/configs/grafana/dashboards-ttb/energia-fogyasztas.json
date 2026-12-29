@@ -1,0 +1,1117 @@
+{
+  "id": null,
+  "uid": "ttb-energia-fogyasztas",
+  "title": "TTB – Energia és Fogyasztás",
+  "description": "Home Assistant főmérő, al-mérők napi/havi fogyasztása és teljesítménye (VictoriaMetrics Longterm).",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ttb",
+    "homeassistant"
+  ],
+  "timezone": "Europe/Budapest",
+  "refresh": "1m",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Dashboard annotációk",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "orange",
+        "matchAny": false,
+        "name": "#8 mobil konnektor (plug-8)",
+        "tags": [
+          "plug-8"
+        ],
+        "type": "tags"
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "TTB – Fázisok és Fogyasztók",
+      "type": "link",
+      "url": "/d/ttb-fazisok-fogyasztok",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hőmérséklet, Levegő és Fűtés",
+      "type": "link",
+      "url": "/d/ttb-homerseklet-levego-futes",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hálózat, HA és Kamerák",
+      "type": "link",
+      "url": "/d/ttb-halozat-ha-kamerak",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Összteljesítmény",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(sensor__power_value{db=\"homeassistant\",entity_id=\"fo_mero_teljesitmeny\"}[5m])",
+          "legendFormat": "Főmérő",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "nincs adat",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3500
+              },
+              {
+                "color": "red",
+                "value": 6000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Napi fogyasztás (24h)",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d]))",
+          "legendFormat": "Főmérő",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Ablak fogyasztás",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[$__range]))",
+          "legendFormat": "Főmérő",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Visszatáplálás (ablak)",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_visszataplalt_energia\"}[$__range]))",
+          "legendFormat": "Visszatáplált",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "noValue": "nincs adat",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "Fázisfeszültségek",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (last_over_time(sensor__voltage_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_feszultseg\"}[5m]))",
+          "legendFormat": "{{entity_id}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 215
+              },
+              {
+                "color": "yellow",
+                "value": 245
+              },
+              {
+                "color": "red",
+                "value": 253
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 5
+    },
+    {
+      "type": "stat",
+      "title": "Mért al-fogyasztók aránya",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "100 * sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[$__range]))) / clamp_min(sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[$__range]))), 0.001)",
+          "legendFormat": "Mért arány",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "yellow",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Napi fogyasztás bontásban (kWh)",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d]))",
+          "legendFormat": "{{entity_id}}",
+          "interval": "1d"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "clamp_min(sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d]))) - sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d]))), 0)",
+          "legendFormat": "Egyéb / Nem mért",
+          "interval": "1d"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "C",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d]))",
+          "legendFormat": "Főmérő összes",
+          "interval": "1d"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler_energia_2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Egyéb / Nem mért"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e9299"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Főmérő összes"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ffee52"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Halmozott napi kWh (al-mérők + nem mért maradék) és a főmérő összfogyasztási görbéje.",
+      "interval": "1d",
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Teljesítmény idősor (W)",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (avg_over_time(sensor__power_value{db=\"homeassistant\",entity_id=~\"fo_mero_teljesitmeny|bojler_teljesitmeny|klima_csocso_teljesitmeny|8_teljesitmeny|1_gepes_teljesitmeny|4_fagyaszto_teljesitmeny|7_padlas_net_teljesitmeny|2_nyomtato_teljesitmeny|3_kompresszor_teljesitmeny\"}[$__interval]))",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fo_mero_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Főmérő"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Főmérő"
+            },
+            "properties": [
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ffee52"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Havi fogyasztás eszközönként (30d ablak, kWh)",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[30d]))",
+          "legendFormat": "{{entity_id}}",
+          "interval": "30d"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[30d]))",
+          "legendFormat": "Főmérő összes",
+          "interval": "30d"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler_energia_2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor_energia"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Főmérő összes"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ffee52"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "30 napos csúszó / havi ablakok; hosszabb időablakra (pl. 1y-2y) váltva látszik a Tuya 2023-2026 historikus sorozat is.",
+      "interval": "30d",
+      "id": 9
+    }
+  ]
+}

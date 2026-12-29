@@ -1,0 +1,1132 @@
+{
+  "id": null,
+  "uid": "ttb-fazisok-fogyasztok",
+  "title": "TTB – Fázisok és Fogyasztók",
+  "description": "Shelly Pro 3EM 3 fázis diagnosztika, egyedi fogyasztók teljesítménye, konnektor állapotok és riasztások.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ttb",
+    "homeassistant"
+  ],
+  "timezone": "Europe/Budapest",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "TTB – Energia és Fogyasztás",
+      "type": "link",
+      "url": "/d/ttb-energia-fogyasztas",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hőmérséklet, Levegő és Fűtés",
+      "type": "link",
+      "url": "/d/ttb-homerseklet-levego-futes",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hálózat, HA és Kamerák",
+      "type": "link",
+      "url": "/d/ttb-halozat-ha-kamerak",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Fázisteljesítmény (W és VA)",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__power_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_teljesitmeny\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (sensor__apparent_power_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_latszolagos_teljesitmeny\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A (W)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B (W)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C (W)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_latszolagos_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A (VA)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_latszolagos_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B (VA)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_latszolagos_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C (VA)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\(VA\\)$"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "unit",
+                "value": "voltamp"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 1
+    },
+    {
+      "type": "timeseries",
+      "title": "Fázisfeszültség (V)",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__voltage_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_feszultseg\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 207
+              },
+              {
+                "color": "red",
+                "value": 253
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_feszultseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Fázisáram (A) & Teljesítménytényező (PF)",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__current_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_aramerosseg\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (sensor__power_factor_value{db=\"homeassistant\",entity_id=~\"shellypro3em_ece334f70960_phase_[abc]_teljesitmenytenyezo\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_aramerosseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A (A)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_aramerosseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B (A)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_aramerosseg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C (A)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_a_teljesitmenytenyezo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase A (PF)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_b_teljesitmenytenyezo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase B (PF)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "shellypro3em_ece334f70960_phase_c_teljesitmenytenyezo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Phase C (PF)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\(PF\\)$"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Power Factor"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    5,
+                    5
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Fűtés és gépészet (W)",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__power_value{db=\"homeassistant\",entity_id=~\"bojler_teljesitmeny|klima_csocso_teljesitmeny|8_teljesitmeny|kazan_szivattyu_teljesitmeny\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kazan_szivattyu_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kazán szivattyú"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Állandó és műhely fogyasztók (W)",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__power_value{db=\"homeassistant\",entity_id=~\"1_gepes_teljesitmeny|4_fagyaszto_teljesitmeny|7_padlas_net_teljesitmeny|2_nyomtato_teljesitmeny|3_kompresszor_teljesitmeny|bokszi_benti_teljesitmeny\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bokszi_benti_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bokszi benti"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "state-timeline",
+      "title": "Konnektor állapotok",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (switch__outlet_value{db=\"homeassistant\",entity_id=~\"bojler|1_gepes|4_fagyaszto|7_padlas_net|8|2_nyomtato|3_kompresszor|kazan_szivattyu|bokszi_benti_csatlakozo_1|bokszi_benti_csatlakozo_2|klima_csocso_csatlakozo_1|klima_csocso_csatlakozo_2\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "BE",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "KI",
+                  "color": "#6e7681"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kazan_szivattyu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kazán szivattyú"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bokszi_benti_csatlakozo_1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bokszi benti 1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bokszi_benti_csatlakozo_2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bokszi benti 2"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_csatlakozo_1"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó 1"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_csatlakozo_2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó 2"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.85,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "state-timeline",
+      "title": "Túláram és bojler riasztások",
+      "gridPos": {
+        "x": 14,
+        "y": 16,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (binary_sensor__problem_value{db=\"homeassistant\",entity_id=~\"1_gepes_overcurrent_alarm|2_nyomtato_overcurrent_alarm|3_kompresszor_overcurrent_alarm|4_fagyaszto_overcurrent_alarm|7_padlas_net_overcurrent_alarm|8_overcurrent_alarm|kazan_szivattyu_overcurrent_alarm|bojler_problema\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "RIASZTÁS",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_gepes_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 gépes túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_nyomtato_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 nyomtató túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kompresszor_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kompresszor túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4_fagyaszto_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#4 fagyasztó túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7_padlas_net_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#7 padlás net túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kazan_szivattyu_overcurrent_alarm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kazán szivattyú túláram"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bojler_problema"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bojler probléma"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.85,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 7
+    }
+  ]
+}

@@ -1,0 +1,1448 @@
+{
+  "id": null,
+  "uid": "ttb-homerseklet-levego-futes",
+  "title": "TTB – Hőmérséklet, Levegő és Fűtés",
+  "description": "Hőmérséklet, páratartalom, CO₂/VOC/formaldehid, fűtés-korreláció és elemes szenzorok állapota.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ttb",
+    "homeassistant"
+  ],
+  "timezone": "Europe/Budapest",
+  "refresh": "1m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "TTB – Energia és Fogyasztás",
+      "type": "link",
+      "url": "/d/ttb-energia-fogyasztas",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Fázisok és Fogyasztók",
+      "type": "link",
+      "url": "/d/ttb-fazisok-fogyasztok",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hálózat, HA és Kamerák",
+      "type": "link",
+      "url": "/d/ttb-halozat-ha-kamerak",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Hőmérsékletek (°C)",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__temperature_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_homerseklet|1_etkezo_homerseklet|2_pinyo_homerseklet|2_sufni_homerseklet|3_kinti_homerseklet\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "transparent",
+                "value": 0
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_pinyo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 pinyó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "#3 kinti"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    5
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8ab8ff"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Aktuális hőmérséklet",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (last_over_time(sensor__temperature_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_homerseklet|1_etkezo_homerseklet|2_pinyo_homerseklet|2_sufni_homerseklet|3_kinti_homerseklet\"}[48h]))",
+          "legendFormat": "{{entity_id}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 15
+              },
+              {
+                "color": "orange",
+                "value": 26
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_pinyo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 pinyó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Fűtés vs. Hőmérséklet korreláció",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__temperature_value{db=\"homeassistant\",entity_id=~\"3_kinti_homerseklet|1_nappali_hom_homerseklet|1_etkezo_homerseklet\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (sensor__power_value{db=\"homeassistant\",entity_id=~\"klima_csocso_teljesitmeny|8_teljesitmeny|kazan_szivattyu_teljesitmeny\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "klima_csocso_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Klíma-csocsó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "8_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#8 (konvektor)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kazan_szivattyu_teljesitmeny"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kazán szivattyú"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Klíma-csocsó|#8 \\(konvektor\\)|Kazán szivattyú)$"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Teljesítmény (W)"
+              },
+              {
+                "id": "unit",
+                "value": "watt"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 15
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "timeseries",
+      "title": "Páratartalom (%)",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__humidity_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_paratartalom|1_etkezo_paratartalom|2_pinyo_paratartalom|2_sufni_paratartalom|3_kinti_paratartalom\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "yellow",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 35
+              },
+              {
+                "color": "red",
+                "value": 65
+              }
+            ]
+          },
+          "min": 20,
+          "max": 100,
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_paratartalom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_paratartalom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_pinyo_paratartalom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 pinyó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_paratartalom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_paratartalom"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Optimális: 35–65%. Tartós >65% esetén penészveszély (pinyó/sufni).",
+      "id": 4
+    },
+    {
+      "type": "timeseries",
+      "title": "Levegőminőség (CO₂, Formaldehid, VOC)",
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__carbon_dioxide_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_szen_dioxid|2_sufni_szen_dioxid\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (sensor__volatile_organic_compounds_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_formaldehyde|2_sufni_formaldehyde\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "C",
+          "expr": "max by (entity_id) (sensor__volatile_organic_compounds_parts_value{db=\"homeassistant\",entity_id=~\"1_nappali_hom_volatile_organic_compounds|2_sufni_volatile_organic_compounds\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ppm",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 1500
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_szen_dioxid"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali CO₂"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_szen_dioxid"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni CO₂"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_formaldehyde"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali Formaldehid"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_formaldehyde"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni Formaldehid"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_nappali_hom_volatile_organic_compounds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 nappali VOC"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_sufni_volatile_organic_compounds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 sufni VOC"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Formaldehid$"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Formaldehid (µg/m³)"
+              },
+              {
+                "id": "unit",
+                "value": " µg/m³"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*VOC$"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "VOC (ppm)"
+              },
+              {
+                "id": "unit",
+                "value": "ppm"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.axisSoftMax",
+                "value": 2
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dot",
+                  "dash": [
+                    2,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "Levoit szálló por – PM2.5 (µg/m³)",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (sensor__pm25_value{db=\"homeassistant\",entity_id=\"szuszu_szallo_por_25_mm\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": " µg/m³",
+          "decimals": 0,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu_szallo_por_25_mm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PM2.5 (#1 nappali / szüszü)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Levoit Vital 100S (szüszü) PM2.5: <12 µg/m³ jó, 12–35 mérsékelt, >35 rossz.",
+      "id": 6
+    },
+    {
+      "type": "stat",
+      "title": "Légtisztító szűrő",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 4,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (last_over_time(sensor_value{db=\"homeassistant\",entity_id=\"szuszu_szuro_elettartama\"}[24h]))",
+          "legendFormat": "{{entity_id}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "nincs adat",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "green",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu_szuro_elettartama"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Szűrő élettartam"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "description": "Levoit Vital 100S szűrő hátralévő élettartama (%). Sárga <15%, piros <5%.",
+      "id": 7
+    },
+    {
+      "type": "state-timeline",
+      "title": "Légtisztító üzem (szüszü)",
+      "gridPos": {
+        "x": 16,
+        "y": 26,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (fan_value{db=\"homeassistant\",entity_id=\"szuszu\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "max by (entity_id) (switch_value{db=\"homeassistant\",entity_id=~\"szuszu_(kijelzo|gyerekzar)\"})",
+          "legendFormat": "{{entity_id}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "C",
+          "expr": "max by (entity_id) (sensor_value{db=\"homeassistant\",entity_id=\"szuszu_uzemmod_kod\"})",
+          "legendFormat": "{{entity_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "BE",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "KI",
+                  "color": "#6e7681"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Légtisztító (szüszü)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu_kijelzo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kijelző"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu_gyerekzar"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Gyerekzár"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "szuszu_uzemmod_kod"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Üzemmód"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Üzemmód"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Ki",
+                        "color": "#6e7681"
+                      },
+                      "1": {
+                        "text": "Sleep",
+                        "color": "#b877d9"
+                      },
+                      "2": {
+                        "text": "Auto",
+                        "color": "green"
+                      },
+                      "3": {
+                        "text": "Pet",
+                        "color": "orange"
+                      },
+                      "4": {
+                        "text": "Manual",
+                        "color": "blue"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.85,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 8
+    },
+    {
+      "type": "bargauge",
+      "title": "Elemes hőmérők töltöttsége (%)",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (last_over_time(sensor__battery_value{db=\"homeassistant\",entity_id=~\"1_etkezo_elem_akku|2_pinyo_elem_akku|3_kinti_elem_akku\"}[7d]))",
+          "legendFormat": "{{entity_id}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "green",
+                "value": 40
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_elem_akku"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_pinyo_elem_akku"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 pinyó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_elem_akku"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Elemes hőmérők utolsó jel kora",
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "time() - max by (entity_id) (max_over_time(timestamp(sensor__temperature_value{db=\"homeassistant\",entity_id=~\"1_etkezo_homerseklet|2_pinyo_homerseklet|3_kinti_homerseklet\"})[48h:]))",
+          "legendFormat": "{{entity_id}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "nincs adat",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 14400
+              },
+              {
+                "color": "red",
+                "value": 43200
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1_etkezo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#1 étkező"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2_pinyo_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#2 pinyó"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3_kinti_homerseklet"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "#3 kinti"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "description": "Az utolsó mért hőmérséklet-adat óta eltelt idő (48h ablakban). Sárga >4h, piros >12h.",
+      "id": 10
+    }
+  ]
+}

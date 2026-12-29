@@ -98,6 +98,7 @@ services:
       - grafana-data:/var/lib/grafana
       - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./configs/grafana/dashboards:/etc/grafana/dashboards:ro
+      - ./configs/grafana/dashboards-ttb:/etc/grafana/dashboards-ttb:ro
     networks:
       - default
       - nas-bridge

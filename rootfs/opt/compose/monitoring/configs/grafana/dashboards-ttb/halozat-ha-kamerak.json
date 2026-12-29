@@ -1,0 +1,855 @@
+{
+  "id": null,
+  "uid": "ttb-halozat-ha-kamerak",
+  "title": "TTB – Hálózat, HA és Kamerák",
+  "description": "Shelly belső hőmérséklet, RPi tápellátás, AdGuard Home DNS és Reolink AI detektálások.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ttb",
+    "homeassistant"
+  ],
+  "timezone": "Europe/Budapest",
+  "refresh": "1m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "TTB – Energia és Fogyasztás",
+      "type": "link",
+      "url": "/d/ttb-energia-fogyasztas",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Fázisok és Fogyasztók",
+      "type": "link",
+      "url": "/d/ttb-fazisok-fogyasztok",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "title": "TTB – Hőmérséklet, Levegő és Fűtés",
+      "type": "link",
+      "url": "/d/ttb-homerseklet-levego-futes",
+      "includeVars": false,
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Shelly Pro 3EM hőmérséklet",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(sensor__temperature_value{db=\"homeassistant\",entity_id=\"fo_mero_homerseklet\"}[15m])",
+          "legendFormat": "Shelly 3EM",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 55
+              },
+              {
+                "color": "red",
+                "value": 65
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "RPi tápellátás",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(binary_sensor__problem_value{db=\"homeassistant\",entity_id=\"raspberry_pi_power_status\"}[7d])",
+          "legendFormat": "RPi Power",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "nincs adat",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "HIBA",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "AdGuard DNS lekérdezések (24h)",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(sensor_value{db=\"homeassistant\",entity_id=\"adguard_home_dns_lekerdezesek\"}[1h])",
+          "legendFormat": "Összes (24h)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "nincs adat",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "AdGuard blokkolási arány",
+      "gridPos": {
+        "x": 13,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(sensor_value{db=\"homeassistant\",entity_id=\"adguard_home_blokkolt_dns_lekerdezesek_aranya\"}[1h])",
+          "legendFormat": "Blokkolt %",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 4
+    },
+    {
+      "type": "stat",
+      "title": "AdGuard átlagos válaszidő",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "last_over_time(sensor__duration_value{db=\"homeassistant\",entity_id=\"adguard_home_atlagos_feldolgozasi_sebesseg\"}[1h])",
+          "legendFormat": "Válaszidő",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "nincs adat",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 100
+              },
+              {
+                "color": "red",
+                "value": 250
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "id": 5
+    },
+    {
+      "type": "timeseries",
+      "title": "AdGuard Home DNS forgalom (24h csúszószámláló) és válaszidő",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "sensor_value{db=\"homeassistant\",entity_id=\"adguard_home_dns_lekerdezesek\"}",
+          "legendFormat": "Összes DNS lekérdezés (24h)"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "B",
+          "expr": "sensor_value{db=\"homeassistant\",entity_id=\"adguard_home_blokkolt_dns_lekerdezesek\"}",
+          "legendFormat": "Blokkolt DNS lekérdezés (24h)"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "C",
+          "expr": "sensor__duration_value{db=\"homeassistant\",entity_id=\"adguard_home_atlagos_feldolgozasi_sebesseg\"}",
+          "legendFormat": "Átlagos válaszidő (ms)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Átlagos válaszidő (ms)"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Válaszidő (ms)"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 6
+    },
+    {
+      "type": "timeseries",
+      "title": "Reolink – Személy detektálások",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 8,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (ceil(changes(binary_sensor__motion_value{db=\"homeassistant\",entity_id=~\"feljaro_trackmix_szemely|oldal_p330_szemely|p430_szemely|teto_erdo_duo_szemely|utca_p344_szemely\"}[$__interval]) / 2))",
+          "legendFormat": "{{entity_id}}",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "feljaro_trackmix_szemely"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Feljáró TrackMix"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "oldal_p330_szemely"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Oldal P330"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p430_szemely"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P430"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "teto_erdo_duo_szemely"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tető Erdő Duo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utca_p344_szemely"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Utca P344"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "id": 7
+    },
+    {
+      "type": "timeseries",
+      "title": "Reolink – Jármű detektálások",
+      "gridPos": {
+        "x": 8,
+        "y": 12,
+        "w": 8,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (ceil(changes(binary_sensor__motion_value{db=\"homeassistant\",entity_id=~\"feljaro_trackmix_jarmu|oldal_p330_jarmu|p430_jarmu|teto_erdo_duo_jarmu|utca_p344_jarmu\"}[$__interval]) / 2))",
+          "legendFormat": "{{entity_id}}",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "feljaro_trackmix_jarmu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Feljáró TrackMix"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "oldal_p330_jarmu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Oldal P330"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p430_jarmu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P430"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "teto_erdo_duo_jarmu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tető Erdő Duo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utca_p344_jarmu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Utca P344"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "id": 8
+    },
+    {
+      "type": "timeseries",
+      "title": "Reolink – Állat detektálások",
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nas-metrics-longterm"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nas-metrics-longterm"
+          },
+          "refId": "A",
+          "expr": "max by (entity_id) (ceil(changes(binary_sensor__motion_value{db=\"homeassistant\",entity_id=~\"feljaro_trackmix_allat|oldal_p330_allat|p430_allat|teto_erdo_duo_allat|utca_p344_allat\"}[$__interval]) / 2))",
+          "legendFormat": "{{entity_id}}",
+          "interval": "1h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "feljaro_trackmix_allat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Feljáró TrackMix"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "oldal_p330_allat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Oldal P330"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p430_allat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P430"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "teto_erdo_duo_allat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tető Erdő Duo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "utca_p344_allat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Utca P344"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "id": 9
+    }
+  ]
+}
