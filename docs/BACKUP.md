@@ -21,19 +21,26 @@ addig helyet foglal a közben törölt/módosított adatoknak is.
   (SQLite DB, attachmentek, sendek, `rsa_key*`, `config.json`); az `icon_cache` kimarad.
 - GeoPulse: teljes SQL-dump a futó PostGIS-ből, valamint a `geopulse-keys` volume tarban
   (az AI-beállítások titkosítókulcsa).
-- Az öt stack teljes konfigurációja, `.env` fájlokkal; konténer-metaadatok az
+- Monitoring: néhány másodpercre leállított Grafana teljes `grafana-data` volume-ja
+  tarban (SQLite DB, riasztások, bővítmények), valamint mindkét VictoriaMetrics
+  példány (`metrics-data` és `metrics-longterm-data`) futó állapotból a HTTP
+  `/snapshot/create` API-n keresztül készített konzisztens pillanatképe stabil
+  bind mountról (a mentés után, illetve hiba esetén is `/snapshot/delete` takarítással).
+- A hat mentett stack (`immich`, `anachronos`, `cetli`, `vaultwarden`, `geopulse`,
+  `monitoring`) teljes konfigurációja, `.env` fájlokkal; konténer-metaadatok az
   image-verziók azonosításához. Ezek titkokat tartalmaznak, ezért a helyi staging is 0700.
 
 A dumpok helye `/var/lib/nas-backup/staging`, helyigényük a három SQL-dump, a teljes
-CouchDB és a Vaultwarden-adat mérete. Siker után is megmaradnak a következő futásig.
-Ez nem másik lemezes helyi mentés. Hibánál a szkript megpróbálja újraindítani az általa leállított konténereket.
-Gépösszeomlás/SIGKILL után kézzel ellenőrizni kell a konténereket, a bind mountot
-és a `nas-backup-*` ZFS-pillanatképeket.
+CouchDB, a Vaultwarden- és a Grafana-adat mérete. Siker után is megmaradnak a következő futásig.
+Ez nem másik lemezes helyi mentés. Hibánál a szkript megpróbálja újraindítani az általa leállított konténereket
+és törölni a nyitott VictoriaMetrics-pillanatképeket.
+Gépösszeomlás/SIGKILL után kézzel ellenőrizni kell a konténereket, a bind mountokat,
+a `nas-backup-*` ZFS-pillanatképeket és a megmaradt VictoriaMetrics-pillanatképeket.
 
 ## Beállítás a NAS-on
 
 1. Telepíts resticet, **rclone >= 1.73**-at (ebben jelent meg a Filen backend),
-   Filen CLI-t a hivatalos kiadásokból, valamint `zfsutils-linux`, `util-linux`, `tar` csomagokat.
+   Filen-CLI-t a hivatalos kiadásokból, valamint `zfsutils-linux`, `util-linux`, `tar`, `curl` csomagokat.
    A disztribúció rclone-csomagja lehet túl régi. Ellenőrzés: `restic version`,
    `rclone version`, `rclone help backends`.
 2. Másold fel a repó fájljait a [telepítési leírás](DEPLOYMENT.md) szerint.
@@ -113,6 +120,12 @@ restic restore SNAPSHOT_ID --target /var/lib/nas-restore
 6. GeoPulse: azonos verziójú stack, üres `geopulse-postgres` volume-mal; csak a `geopulse-db` induljon el
    (`docker compose up -d geopulse-db`), majd `psql -v ON_ERROR_STOP=1 -U USER -d DATABASE < geopulse.sql`.
    A `geopulse-keys.tar` a `geopulse-keys` volume-ba, utána a teljes stack indítása; az idővonal és a források látszanak.
+7. Monitoring: azonos verziójú, leállított stack üres `grafana-data`, `metrics-data` és
+   `metrics-longterm-data` volume-jaiba csomagold ki a `grafana-data.tar`-t rootként,
+   numerikus tulajdonosok megőrzésével, valamint másold vissza a `var/lib/nas-backup/metrics`
+   és `var/lib/nas-backup/metrics-longterm` tartalmát a megfelelő VictoriaMetrics volume-okba.
+   Állítsd vissza az `/opt/compose/monitoring` könyvtárat (`.env`-vel együtt), majd indítás
+   után ellenőrizd Grafanában a két metrika-adatforrást és a historikus adatokat.
 
 Források: [restic rclone backend](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html#other-services-via-rclone),
 [rclone Filen](https://rclone.org/filen/),

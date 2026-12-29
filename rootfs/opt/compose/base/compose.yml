@@ -34,6 +34,7 @@ services:
       - nginx-served:/usr/share/nginx/served:ro
     secrets:
       - registry_htpasswd
+      - ha_metrics_htpasswd
     networks:
       - nas-bridge
     logging: *logging
@@ -84,3 +85,5 @@ networks:
 secrets:
   registry_htpasswd:
     environment: REGISTRY_HTPASSWD
+  ha_metrics_htpasswd:
+    environment: HA_METRICS_HTPASSWD

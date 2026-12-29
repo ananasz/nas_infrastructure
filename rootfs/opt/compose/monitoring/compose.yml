@@ -26,6 +26,30 @@ services:
       - metrics-data:/storage
     logging: *logging
 
+  victoriametrics-longterm:
+    image: victoriametrics/victoria-metrics
+    container_name: victoriametrics-longterm
+    restart: unless-stopped
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=100y
+      - -httpListenAddr=:8428
+      - -memory.allowedPercent=20
+    # Alloy and the backup script reach it over loopback; nginx and Grafana over Docker networks.
+    ports:
+      - 127.0.0.1:8429:8428
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - metrics-longterm-data:/storage
+    networks:
+      - default
+      - nas-bridge
+    logging: *logging
+
   loki:
     image: grafana/loki
     container_name: loki
@@ -49,6 +73,7 @@ services:
     depends_on:
       - loki
       - victoriametrics
+      - victoriametrics-longterm
     environment:
       GF_LOG_MODE: console
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
@@ -90,6 +115,7 @@ services:
     depends_on:
       - loki
       - victoriametrics
+      - victoriametrics-longterm
       - cadvisor
       - smartctl-exporter
       - x509-exporter
@@ -184,6 +210,8 @@ services:
 volumes:
   metrics-data:
     name: metrics-data
+  metrics-longterm-data:
+    name: metrics-longterm-data
   loki-data:
     name: loki-data
   grafana-data:

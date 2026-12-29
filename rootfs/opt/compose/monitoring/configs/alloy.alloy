@@ -143,7 +143,7 @@ prometheus.scrape "smart" {
   job_name        = "smartctl"
   scrape_interval = "60s"
   scrape_timeout  = "30s"
-  forward_to      = [prometheus.remote_write.local.receiver]
+  forward_to      = [prometheus.remote_write.longterm.receiver]
 }
 
 // ---- X.509 certificates (x509-exporter) ----
@@ -188,5 +188,13 @@ prometheus.remote_write "local" {
 
   endpoint {
     url = "http://127.0.0.1:8428/api/v1/write"
+  }
+}
+
+prometheus.remote_write "longterm" {
+  external_labels = { host = sys.env("ALLOY_HOST") }
+
+  endpoint {
+    url = "http://127.0.0.1:8429/api/v1/write"
   }
 }
