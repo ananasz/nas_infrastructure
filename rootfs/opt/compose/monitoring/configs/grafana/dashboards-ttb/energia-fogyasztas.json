@@ -13,7 +13,7 @@
   "timezone": "Europe/Budapest",
   "refresh": "1m",
   "time": {
-    "from": "now-30d",
+    "from": "now-30d/d",
     "to": "now"
   },
   "annotations": {
@@ -512,7 +512,7 @@
             "uid": "nas-metrics-longterm"
           },
           "refId": "A",
-          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d]))",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d] offset -1d))",
           "legendFormat": "{{entity_id}}",
           "interval": "1d"
         },
@@ -522,7 +522,7 @@
             "uid": "nas-metrics-longterm"
           },
           "refId": "B",
-          "expr": "clamp_min(sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d]))) - sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d]))), 0)",
+          "expr": "clamp_min(sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d] offset -1d))) - sum(max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=~\"1_gepes_energia|4_fagyaszto_energia|7_padlas_net_energia|bojler_energia_2|klima_csocso_energia|8_energia|2_nyomtato_energia|3_kompresszor_energia\"}[1d] offset -1d))), 0)",
           "legendFormat": "Egyéb / Nem mért",
           "interval": "1d"
         },
@@ -532,7 +532,7 @@
             "uid": "nas-metrics-longterm"
           },
           "refId": "C",
-          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d]))",
+          "expr": "max by (entity_id) (increase(sensor__energy_value{db=\"homeassistant\",entity_id=\"fo_mero_energia\"}[1d] offset -1d))",
           "legendFormat": "Főmérő összes",
           "interval": "1d"
         }
@@ -717,7 +717,7 @@
           "sort": "desc"
         }
       },
-      "description": "Halmozott napi kWh (al-mérők + nem mért maradék) és a főmérő összfogyasztási görbéje.",
+      "description": "Halmozott napi kWh (al-mérők + nem mért maradék) és a főmérő összfogyasztási görbéje. Minden oszlop az adott naptári nap (00:00 → 24:00, a mai napnál az eddigi) fogyasztását mutatja.",
       "interval": "1d",
       "id": 7
     },
